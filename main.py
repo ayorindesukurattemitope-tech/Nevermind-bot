@@ -19,7 +19,21 @@ def run_web():
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Hello 🥺🔥 I be Nevermind Bot!\nI dey online 24/7 now!")
 
+async def welcome(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    for member in update.message.new_chat_members:
+        if member.id == context.bot.id:
+            await update.message.reply_text("Thanks for adding me 🥺🔥\nI go welcome everybody wey enter!")
+        else:
+            name = member.first_name
+            await update.message.reply_text(
+                f"Welcome {name} 🥺🔥\n"
+                f"Welcome to the group!\n"
+                f"No scam, no spam, respect everybody 🙏"
+            )
+
 async def reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message or not update.message.text:
+        return
     text = update.message.text.lower()
     if "hello" in text or "hi" in text:
         await update.message.reply_text("Hello my guy 🥺🔥 how far?")
@@ -30,6 +44,7 @@ def main():
     threading.Thread(target=run_web).start()
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, reply))
     print("Bot don start for Render...")
     app.run_polling()
